@@ -1,0 +1,975 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>金元寶油飯分享名單</title>
+<style>
+:root {
+  --bg:#fff8ef; --paper:#fffdf7; --pink:#f3a6b6; --pink2:#ffd9df;
+  --blue:#a9cde8; --blue2:#eef8ff; --yellow:#f7d87b; --yellow2:#fff5cf;
+  --brown:#73513f; --line:#eab3aa; --green:#b9d8a6; --green2:#eef8e7;
+  --purple:#d9c2eb; --purple2:#f7effc; --shadow:0 10px 28px rgba(136,92,73,.16);
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  color:var(--brown);
+  background:
+    radial-gradient(circle at 10% 8%, rgba(255,218,229,.72), transparent 18%),
+    radial-gradient(circle at 88% 14%, rgba(197,224,246,.62), transparent 18%),
+    radial-gradient(circle at 20% 92%, rgba(255,235,158,.45), transparent 22%),
+    var(--bg);
+  font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",Arial,sans-serif;
+}
+.page { max-width:1220px; margin:24px auto; padding:18px; }
+.sheet {
+  background:var(--paper); border:3px dashed var(--pink); border-radius:30px;
+  box-shadow:var(--shadow); padding:24px; position:relative; overflow:hidden;
+}
+.sheet:before { content:"☁️"; position:absolute; left:28px; top:28px; font-size:34px; opacity:.72; transform:rotate(-8deg); }
+.sheet:after { content:"⭐"; position:absolute; right:38px; top:42px; font-size:30px; opacity:.72; transform:rotate(12deg); }
+.header { text-align:center; margin-bottom:14px; position:relative; z-index:1; }
+.icon { font-size:54px; line-height:1; }
+h1 {
+  display:inline-block; margin:6px 0; padding:10px 30px; background:var(--pink2);
+  border:3px solid var(--pink); border-radius:999px; font-size:32px; letter-spacing:.06em; transform:rotate(-1deg);
+}
+.subtitle { margin:4px 0 0; color:#9b7465; font-size:15px; }
+.notice {
+  margin:14px auto 0; max-width:940px; background:#fff7df; border:2px dashed var(--yellow);
+  border-radius:18px; padding:12px 16px; text-align:left; line-height:1.7; font-size:14px;
+}
+.toolbar,.syncbar {
+  display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:10px;
+  margin:16px 0; position:relative; z-index:1;
+}
+.syncbar { background:#fff; border:2px dashed var(--blue); border-radius:22px; padding:12px; }
+button,.file-label {
+  border:0; border-radius:999px; padding:10px 16px; font-size:15px; font-weight:800;
+  color:var(--brown); background:#fff0c2; box-shadow:0 3px 0 #e6c066; cursor:pointer;
+  display:inline-flex; align-items:center; gap:6px;
+}
+button:hover,.file-label:hover { transform:translateY(1px); box-shadow:0 2px 0 #e6c066; }
+button.primary { background:#eaf7ff; box-shadow:0 3px 0 #9cc5df; }
+button.good { background:#eef8e7; box-shadow:0 3px 0 #93c979; }
+button.danger { background:#ffe0e0; box-shadow:0 3px 0 #d99c9c; }
+button:disabled { opacity:.55; cursor:not-allowed; transform:none; }
+#importFile { display:none; }
+.status {
+  padding:10px 14px; border-radius:999px; background:var(--green2);
+  border:2px dashed var(--green); font-weight:800;
+}
+.status.cloud { background:#f7effc; border-color:var(--purple); }
+.sync-input {
+  display:flex; align-items:center; gap:8px; background:#fffdf8; border:2px dashed var(--line);
+  border-radius:999px; padding:8px 12px; font-weight:900;
+}
+.sync-input input { width:150px; border:0; background:transparent; padding:4px; font-size:15px; outline:none; color:var(--brown); }
+.check-wrap {
+  display:flex; align-items:center; gap:7px; font-weight:900; background:#fffdf8;
+  border:2px dashed var(--yellow); border-radius:999px; padding:9px 12px;
+}
+.check-wrap input { width:auto; }
+.table-box {
+  overflow:auto; border:2px solid var(--line); border-radius:20px;
+  background:rgba(255,255,255,.78); position:relative; z-index:1;
+}
+table { width:100%; min-width:1080px; border-collapse:separate; border-spacing:0; }
+th,td { border-right:1.5px dashed var(--line); border-bottom:1.5px dashed var(--line); padding:8px; vertical-align:middle; }
+th:last-child,td:last-child { border-right:0; }
+tr:last-child td { border-bottom:0; }
+th { background:#fff1f4; font-size:15px; position:sticky; top:0; z-index:2; white-space:nowrap; height:44px; }
+td { height:56px; }
+.no { width:54px; text-align:center; font-weight:900; background:#fffaf1; }
+.actions { width:78px; text-align:center; }
+input,textarea {
+  width:100%; border:2px solid transparent; border-radius:12px; background:transparent;
+  color:var(--brown); font-size:15px; padding:9px; outline:none; font-family:inherit;
+}
+input[type="number"] { text-align:center; font-weight:900; }
+textarea { resize:vertical; min-height:44px; line-height:1.5; }
+input:focus,textarea:focus { background:#fff; border-color:var(--blue); box-shadow:0 0 0 4px rgba(169,205,232,.22); }
+.mini-btn { padding:8px 11px; font-size:13px; }
+.mini-btn.del { background:#ffe0e0; box-shadow:0 2px 0 #d99c9c; }
+.mini-btn.lock { background:#eee7df; box-shadow:0 2px 0 #c9b9aa; }
+.dashboard {
+  margin-top:20px; background:#fffaf0; border:2px dashed var(--yellow);
+  border-radius:24px; padding:16px; position:relative; z-index:1;
+}
+.dashboard-top { display:flex; justify-content:space-between; align-items:stretch; gap:12px; margin-bottom:14px; }
+.dash-intro {
+  background:white; border:2px dashed var(--yellow); border-radius:20px;
+  padding:13px 16px; flex:1; display:flex; align-items:center; gap:12px;
+}
+.dash-intro .baby { font-size:36px; }
+.dashboard h2 { margin:0; font-size:22px; line-height:1.35; }
+.small { color:#a98374; font-size:12px; margin-top:6px; line-height:1.45; }
+.input-panel { display:grid; grid-template-columns:1fr 1fr; gap:10px; min-width:390px; }
+.input-box {
+  display:flex; align-items:center; gap:8px; background:white;
+  border:2px dashed var(--line); border-radius:18px; padding:10px 12px;
+}
+.input-box label { font-weight:900; white-space:nowrap; }
+.input-box input { width:120px; background:#fffdf7; border:2px solid #f0d999; text-align:right; font-size:18px; font-weight:900; }
+.kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+.kpi {
+  background:white; border:2px dashed var(--blue); border-radius:22px;
+  padding:16px; min-height:122px; display:flex; gap:12px; align-items:center;
+}
+.kpi-icon {
+  width:54px; height:54px; flex:0 0 54px; border-radius:18px;
+  display:flex; align-items:center; justify-content:center; font-size:30px;
+  background:var(--blue2); border:2px dashed var(--blue);
+}
+.kpi:nth-child(2) .kpi-icon { background:var(--green2); border-color:var(--green); }
+.kpi:nth-child(3) .kpi-icon { background:var(--yellow2); border-color:var(--yellow); }
+.kpi:nth-child(4) .kpi-icon { background:var(--purple2); border-color:var(--purple); }
+.kpi-title { font-size:14px; color:#6588a2; font-weight:900; margin-bottom:8px; }
+.kpi-value { font-size:27px; font-weight:950; line-height:1.15; white-space:nowrap; }
+.visual-board { display:grid; grid-template-columns:1.05fr .95fr; gap:12px; margin-top:12px; }
+.info-card { background:white; border:2px dashed var(--green); border-radius:22px; padding:16px; min-height:170px; }
+.info-header { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+.illust {
+  width:48px; height:48px; border-radius:16px; display:flex; align-items:center; justify-content:center;
+  background:var(--green2); border:2px dashed var(--green); font-size:28px;
+}
+.info-header h3 { margin:0; font-size:18px; color:#6d8f57; }
+.stats-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+.mini-stat { background:#fffdf8; border:1.5px dashed #ead0a6; border-radius:16px; padding:12px; min-height:82px; }
+.mini-stat .label { font-size:13px; color:#9b7465; font-weight:800; margin-bottom:8px; }
+.mini-stat .value { font-size:21px; font-weight:950; }
+.chip-list { display:flex; flex-wrap:wrap; gap:8px; align-content:flex-start; min-height:90px; }
+.chip { background:#fff6df; border:1.5px dashed #e8c578; border-radius:999px; padding:8px 12px; font-weight:800; }
+.empty { color:#b28b7d; font-style:italic; }
+.customer-cards { margin-top:12px; background:white; border:2px dashed var(--blue); border-radius:22px; padding:16px; }
+.customer-cards-header { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+.customer-cards-header h3 { margin:0; font-size:18px; color:#6688a2; }
+.card-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; max-height:430px; overflow:auto; padding-right:4px; }
+.person-card { border:1.5px dashed var(--line); border-radius:18px; background:#fffdf8; padding:12px; min-height:136px; }
+.person-top { display:flex; align-items:center; gap:9px; margin-bottom:8px; }
+.avatar {
+  width:38px; height:38px; flex:0 0 38px; border-radius:14px; display:flex;
+  align-items:center; justify-content:center; background:var(--pink2); border:1.5px dashed var(--pink); font-size:21px;
+}
+.person-name { font-size:17px; font-weight:950; line-height:1.25; }
+.person-meta { display:grid; gap:6px; font-size:14px; line-height:1.45; }
+.person-meta span { display:flex; gap:6px; }
+.footer { margin-top:12px; text-align:center; color:#a98374; font-size:13px; }
+@media (max-width:980px) {
+  .dashboard-top { flex-direction:column; }
+  .input-panel { min-width:0; }
+  .kpis { grid-template-columns:repeat(2,1fr); }
+  .visual-board { grid-template-columns:1fr; }
+  .card-grid { grid-template-columns:repeat(2,1fr); }
+  h1 { font-size:25px; }
+}
+@media (max-width:620px) {
+  .page { padding:8px; margin:0; }
+  .sheet { padding:14px; border-radius:20px; }
+  .kpis,.input-panel,.stats-grid,.card-grid { grid-template-columns:1fr; }
+  .kpi { min-height:105px; }
+  h1 { font-size:22px; padding:9px 18px; }
+}
+@media print {
+  body { background:white; }
+  .page { margin:0; padding:0; max-width:none; }
+  .sheet { box-shadow:none; border-radius:0; }
+  .toolbar,.syncbar,.notice { display:none; }
+  .table-box,.card-grid { overflow:visible; max-height:none; }
+  input,textarea { border:0; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+<section class="sheet">
+  <div class="header">
+    <div class="icon">👶🏻🧧</div>
+    <h1>金元寶油飯分享名單</h1>
+    <p class="subtitle">預設 30 筆固定顯示｜按一次新增一筆｜可雲端存檔｜可跨裝置載入最新資料</p>
+    <div class="notice">
+      <b>部署提醒：</b>請把整個專案資料夾上傳到 GitHub，再用 Vercel 匯入。不要只在 GitHub 點開 HTML，GitHub Repo 預覽不會像網站那樣執行。
+    </div>
+  </div>
+
+  <div class="syncbar">
+    <div class="sync-input">
+      🔐 <label for="syncPassword">同步密碼</label>
+      <input id="syncPassword" type="password" placeholder="輸入後可雲端存取">
+    </div>
+    <button class="good" type="button" onclick="cloudSave(true)">☁️ 存到雲端</button>
+    <button class="primary" type="button" onclick="cloudLoad()">⬇️ 載入雲端</button>
+    <label class="check-wrap"><input id="autoCloudSave" type="checkbox"> 自動雲端存檔</label>
+    <div class="status cloud" id="cloudStatus">雲端尚未連線</div>
+  </div>
+
+  <div class="toolbar">
+    <button id="addRowButton" class="primary" type="button">＋新增一筆名單</button>
+    <button type="button" onclick="removeLastEmptyRow()">刪除最後空白列</button>
+    <label class="file-label" for="importFile">匯入 CSV</label>
+    <input id="importFile" type="file" accept=".csv,text/csv">
+    <button type="button" onclick="exportCSV()">匯出 CSV</button>
+    <button type="button" onclick="window.print()">列印 / 存成 PDF</button>
+    <button class="danger" type="button" onclick="clearAll()">清空全部資料</button>
+    <div class="status" id="saveStatus">已自動存檔</div>
+  </div>
+
+  <div class="table-box">
+    <table>
+      <thead>
+        <tr>
+          <th>編號</th><th>姓名</th><th>縣市</th><th>送達日</th><th>數量</th><th>需求紀錄</th><th>操作</th>
+        </tr>
+      </thead>
+      <tbody id="listBody">
+<tr>
+  <td class="no">1</td>
+  <td><input data-field="name" placeholder="姓名"></td>
+  <td><input data-field="city" placeholder="縣市"></td>
+  <td><input data-field="date" placeholder="例：6/30"></td>
+  <td><input data-field="qty" type="number" min="0" step="1" placeholder="0"></td>
+  <td><textarea data-field="note" placeholder="需求紀錄"></textarea></td>
+  <td class="actions"><button type="button" class="mini-btn lock" disabled>保留</button></td>
+</tr>
+<tr>
+  <td class="no">2</td>
+  <td><input data-field="name" placeholder="姓名"></td>
+  <td><input data-field="city" placeholder="縣市"></td>
+  <td><input data-field="date" placeholder="例：6/30"></td>
+  <td><input data-field="qty" type="number" min="0" step="1" placeholder="0"></td>
+  <td><textarea data-field="note" placeholder="需求紀錄"></textarea></td>
+  <td class="actions"><button type="button" class="mini-btn lock" disabled>保留</button></td>
+</tr>
+<tr>
+  <td class="no">3</td>
+  <td><input data-field="name" placeholder="姓名"></td>
+  <td><input data-field="city" placeholder="縣市"></td>
+  <td><input data-field="date" placeholder="例：6/30"></td>
+  <td><input data-field="qty" type="number" min="0" step="1" placeholder="0"></td>
+  <td><textarea data-field="note" placeholder="需求紀錄"></textarea></td>
+  <td class="actions"><button type="button" class="mini-btn lock" disabled>保留</button></td>
+</tr>
+<tr>
+  <td class="no">4</td>
+  <td><input data-field="name" placeholder="姓名"></td>
+  <td><input data-field="city" placeholder="縣市"></td>
+  <td><input data-field="date" placeholder="例：6/30"></td>
+  <td><input data-field="qty" type="number" min="0" step="1" placeholder="0"></td>
+  <td><textarea data-field="note" placeholder="需求紀錄"></textarea></td>
+  <td class="actions"><button type="button" class="mini-btn lock" disabled>保留</button></td>
+</tr>
+<tr>
+  <td class="no">5</td>
+  <td><input data-field="name" placeholder="姓名"></td>
+  <td><input data-field="city" placeholder="縣市"></td>
+  <td><input data-field="date" placeholder="例：6/30"></td>
+  <td><input data-field="qty" type="number" min="0" step="1" placeholder="0"></td>
+  <td><textarea data-field="note" placeholder="需求紀錄"></textarea></td>
+  <td class="actions"><button type="button" class="mini-btn lock" disabled>保留</button></td>
+</tr>
+<tr>
+  <td class="no">6</td>
+  <td><input data-field="name" placeholder="姓名"></td>
+  <td><input data-field="city" placeholder="縣市"></td>
+  <td><input data-field="date" placeholder="例：6/30"></td>
+  <td><input data-field="qty" type="number" min="0" step="1" placeholder="0"></td>
+  <td><textarea data-field="note" placeholder="需求紀錄"></textarea></td>
+  <td class="actions"><button type="button" class="mini-btn lock" disabled>保留</button></td>
+</tr>
+<tr>
+  <td class="no">7</td>
+  <td><input data-field="name" placeholder="姓名"></td>
+  <td><input data-field="city" placeholder="縣市"></td>
+  <td><input data-field="date" placeholder="例：6/30"></td>
+  <td><input data-field="qty" type="number" min="0" step="1" placeholder="0"></td>
+  <td><textarea data-field="note" placeholder="需求紀錄"></textarea></td>
+  <td class="actions"><button type="button" class="mini-btn lock" disabled>保留</button></td>
+</tr>
+<tr>
+  <td class="no">8</td>
+  <td><input data-field="name" placeholder="姓名"></td>
+  <td><input data-field="city" placeholder="縣市"></td>
+  <td><input data-field="date" placeholder="例：6/30"></td>
+  <td><input data-field="qty" type="number" min="0" step="1" placeholder="0"></td>
+  <td><textarea data-field="note" placeholder="需求紀錄"></textarea></td>
+  <td class="actions"><button type="button" class="mini-btn lock" disabled>保留</button></td>
+</tr>
+<tr>
+  <td class="no">9</td>
+  <td><input data-field="name" placeholder="姓名"></td>
+  <td><input data-field="city" placeholder="縣市"></td>
+  <td><input data-field="date" placeholder="例：6/30"></td>
+  <td><input data-field="qty" type="number" min="0" step="1" placeholder="0"></td>
+  <td><textarea data-field="note" placeholder="需求紀錄"></textarea></td>
+  <td class="actions"><button type="button" class="mini-btn lock" disabled>保留</button></td>
+</tr>
+<tr>
+  <td class="no">10</td>
+  <td><input data-field="name" placeholder="姓名"></td>
+  <td><input data-field="city" placeholder="縣市"></td>
+  <td><input data-field="date" placeholder="例：6/30"></td>
+  <td><input data-field="qty" type="number" min="0" step="1" placeholder="0"></td>
+  <td><textarea data-field="note" placeholder="需求紀錄"></textarea></td>
+  <td class="actions"><button type="button" class="mini-btn lock" disabled>保留</button></td>
+</tr>
+<tr>
+  <td class="no">11</td>
+  <td><input data-field="name" placeholder="姓名"></td>
+  <td><input data-field="city" placeholder="縣市"></td>
+  <td><input data-field="date" placeholder="例：6/30"></td>
+  <td><input data-field="qty" type="number" min="0" step="1" placeholder="0"></td>
+  <td><textarea data-field="note" placeholder="需求紀錄"></textarea></td>
+  <td class="actions"><button type="button" class="mini-btn lock" disabled>保留</button></td>
+</tr>
+<tr>
+  <td class="no">12</td>
+  <td><input data-field="name" placeholder="姓名"></td>
+  <td><input data-field="city" placeholder="縣市"></td>
+  <td><input data-field="date" placeholder="例：6/30"></td>
+  <td><input data-field="qty" type="number" min="0" step="1" placeholder="0"></td>
+  <td><textarea data-field="note" placeholder="需求紀錄"></textarea></td>
+  <td class="actions"><button type="button" class="mini-btn lock" disabled>保留</button></td>
+</tr>
+<tr>
+  <td class="no">13</td>
+  <td><input data-field="name" placeholder="姓名"></td>
+  <td><input data-field="city" placeholder="縣市"></td>
+  <td><input data-field="date" placeholder="例：6/30"></td>
+  <td><input data-field="qty" type="number" min="0" step="1" placeholder="0"></td>
+  <td><textarea data-field="note" placeholder="需求紀錄"></textarea></td>
+  <td class="actions"><button type="button" class="mini-btn lock" disabled>保留</button></td>
+</tr>
+<tr>
+  <td class="no">14</td>
+  <td><input data-field="name" placeholder="姓名"></td>
+  <td><input data-field="city" placeholder="縣市"></td>
+  <td><input data-field="date" placeholder="例：6/30"></td>
+  <td><input data-field="qty" type="number" min="0" step="1" placeholder="0"></td>
+  <td><textarea data-field="note" placeholder="需求紀錄"></textarea></td>
+  <td class="actions"><button type="button" class="mini-btn lock" disabled>保留</button></td>
+</tr>
+<tr>
+  <td class="no">15</td>
+  <td><input data-field="name" placeholder="姓名"></td>
+  <td><input data-field="city" placeholder="縣市"></td>
+  <td><input data-field="date" placeholder="例：6/30"></td>
+  <td><input data-field="qty" type="number" min="0" step="1" placeholder="0"></td>
+  <td><textarea data-field="note" placeholder="需求紀錄"></textarea></td>
+  <td class="actions"><button type="button" class="mini-btn lock" disabled>保留</button></td>
+</tr>
+<tr>
+  <td class="no">16</td>
+  <td><input data-field="name" placeholder="姓名"></td>
+  <td><input data-field="city" placeholder="縣市"></td>
+  <td><input data-field="date" placeholder="例：6/30"></td>
+  <td><input data-field="qty" type="number" min="0" step="1" placeholder="0"></td>
+  <td><textarea data-field="note" placeholder="需求紀錄"></textarea></td>
+  <td class="actions"><button type="button" class="mini-btn lock" disabled>保留</button></td>
+</tr>
+<tr>
+  <td class="no">17</td>
+  <td><input data-field="name" placeholder="姓名"></td>
+  <td><input data-field="city" placeholder="縣市"></td>
+  <td><input data-field="date" placeholder="例：6/30"></td>
+  <td><input data-field="qty" type="number" min="0" step="1" placeholder="0"></td>
+  <td><textarea data-field="note" placeholder="需求紀錄"></textarea></td>
+  <td class="actions"><button type="button" class="mini-btn lock" disabled>保留</button></td>
+</tr>
+<tr>
+  <td class="no">18</td>
+  <td><input data-field="name" placeholder="姓名"></td>
+  <td><input data-field="city" placeholder="縣市"></td>
+  <td><input data-field="date" placeholder="例：6/30"></td>
+  <td><input data-field="qty" type="number" min="0" step="1" placeholder="0"></td>
+  <td><textarea data-field="note" placeholder="需求紀錄"></textarea></td>
+  <td class="actions"><button type="button" class="mini-btn lock" disabled>保留</button></td>
+</tr>
+<tr>
+  <td class="no">19</td>
+  <td><input data-field="name" placeholder="姓名"></td>
+  <td><input data-field="city" placeholder="縣市"></td>
+  <td><input data-field="date" placeholder="例：6/30"></td>
+  <td><input data-field="qty" type="number" min="0" step="1" placeholder="0"></td>
+  <td><textarea data-field="note" placeholder="需求紀錄"></textarea></td>
+  <td class="actions"><button type="button" class="mini-btn lock" disabled>保留</button></td>
+</tr>
+<tr>
+  <td class="no">20</td>
+  <td><input data-field="name" placeholder="姓名"></td>
+  <td><input data-field="city" placeholder="縣市"></td>
+  <td><input data-field="date" placeholder="例：6/30"></td>
+  <td><input data-field="qty" type="number" min="0" step="1" placeholder="0"></td>
+  <td><textarea data-field="note" placeholder="需求紀錄"></textarea></td>
+  <td class="actions"><button type="button" class="mini-btn lock" disabled>保留</button></td>
+</tr>
+<tr>
+  <td class="no">21</td>
+  <td><input data-field="name" placeholder="姓名"></td>
+  <td><input data-field="city" placeholder="縣市"></td>
+  <td><input data-field="date" placeholder="例：6/30"></td>
+  <td><input data-field="qty" type="number" min="0" step="1" placeholder="0"></td>
+  <td><textarea data-field="note" placeholder="需求紀錄"></textarea></td>
+  <td class="actions"><button type="button" class="mini-btn lock" disabled>保留</button></td>
+</tr>
+<tr>
+  <td class="no">22</td>
+  <td><input data-field="name" placeholder="姓名"></td>
+  <td><input data-field="city" placeholder="縣市"></td>
+  <td><input data-field="date" placeholder="例：6/30"></td>
+  <td><input data-field="qty" type="number" min="0" step="1" placeholder="0"></td>
+  <td><textarea data-field="note" placeholder="需求紀錄"></textarea></td>
+  <td class="actions"><button type="button" class="mini-btn lock" disabled>保留</button></td>
+</tr>
+<tr>
+  <td class="no">23</td>
+  <td><input data-field="name" placeholder="姓名"></td>
+  <td><input data-field="city" placeholder="縣市"></td>
+  <td><input data-field="date" placeholder="例：6/30"></td>
+  <td><input data-field="qty" type="number" min="0" step="1" placeholder="0"></td>
+  <td><textarea data-field="note" placeholder="需求紀錄"></textarea></td>
+  <td class="actions"><button type="button" class="mini-btn lock" disabled>保留</button></td>
+</tr>
+<tr>
+  <td class="no">24</td>
+  <td><input data-field="name" placeholder="姓名"></td>
+  <td><input data-field="city" placeholder="縣市"></td>
+  <td><input data-field="date" placeholder="例：6/30"></td>
+  <td><input data-field="qty" type="number" min="0" step="1" placeholder="0"></td>
+  <td><textarea data-field="note" placeholder="需求紀錄"></textarea></td>
+  <td class="actions"><button type="button" class="mini-btn lock" disabled>保留</button></td>
+</tr>
+<tr>
+  <td class="no">25</td>
+  <td><input data-field="name" placeholder="姓名"></td>
+  <td><input data-field="city" placeholder="縣市"></td>
+  <td><input data-field="date" placeholder="例：6/30"></td>
+  <td><input data-field="qty" type="number" min="0" step="1" placeholder="0"></td>
+  <td><textarea data-field="note" placeholder="需求紀錄"></textarea></td>
+  <td class="actions"><button type="button" class="mini-btn lock" disabled>保留</button></td>
+</tr>
+<tr>
+  <td class="no">26</td>
+  <td><input data-field="name" placeholder="姓名"></td>
+  <td><input data-field="city" placeholder="縣市"></td>
+  <td><input data-field="date" placeholder="例：6/30"></td>
+  <td><input data-field="qty" type="number" min="0" step="1" placeholder="0"></td>
+  <td><textarea data-field="note" placeholder="需求紀錄"></textarea></td>
+  <td class="actions"><button type="button" class="mini-btn lock" disabled>保留</button></td>
+</tr>
+<tr>
+  <td class="no">27</td>
+  <td><input data-field="name" placeholder="姓名"></td>
+  <td><input data-field="city" placeholder="縣市"></td>
+  <td><input data-field="date" placeholder="例：6/30"></td>
+  <td><input data-field="qty" type="number" min="0" step="1" placeholder="0"></td>
+  <td><textarea data-field="note" placeholder="需求紀錄"></textarea></td>
+  <td class="actions"><button type="button" class="mini-btn lock" disabled>保留</button></td>
+</tr>
+<tr>
+  <td class="no">28</td>
+  <td><input data-field="name" placeholder="姓名"></td>
+  <td><input data-field="city" placeholder="縣市"></td>
+  <td><input data-field="date" placeholder="例：6/30"></td>
+  <td><input data-field="qty" type="number" min="0" step="1" placeholder="0"></td>
+  <td><textarea data-field="note" placeholder="需求紀錄"></textarea></td>
+  <td class="actions"><button type="button" class="mini-btn lock" disabled>保留</button></td>
+</tr>
+<tr>
+  <td class="no">29</td>
+  <td><input data-field="name" placeholder="姓名"></td>
+  <td><input data-field="city" placeholder="縣市"></td>
+  <td><input data-field="date" placeholder="例：6/30"></td>
+  <td><input data-field="qty" type="number" min="0" step="1" placeholder="0"></td>
+  <td><textarea data-field="note" placeholder="需求紀錄"></textarea></td>
+  <td class="actions"><button type="button" class="mini-btn lock" disabled>保留</button></td>
+</tr>
+<tr>
+  <td class="no">30</td>
+  <td><input data-field="name" placeholder="姓名"></td>
+  <td><input data-field="city" placeholder="縣市"></td>
+  <td><input data-field="date" placeholder="例：6/30"></td>
+  <td><input data-field="qty" type="number" min="0" step="1" placeholder="0"></td>
+  <td><textarea data-field="note" placeholder="需求紀錄"></textarea></td>
+  <td class="actions"><button type="button" class="mini-btn lock" disabled>保留</button></td>
+</tr>
+      </tbody>
+    </table>
+  </div>
+
+  <section class="dashboard">
+    <div class="dashboard-top">
+      <div class="dash-intro">
+        <div class="baby">🧸</div>
+        <div>
+          <h2>油飯訂貨儀表板</h2>
+          <div class="small">手動輸入總數量可以當作訂貨目標；若留空，就用名單的數量加總。</div>
+        </div>
+      </div>
+      <div class="input-panel">
+        <div class="input-box"><label for="manualTotalQty">總數量</label><input id="manualTotalQty" type="number" min="0" step="1" placeholder="0"></div>
+        <div class="input-box"><label for="unitPrice">每件單價 $</label><input id="unitPrice" type="number" min="0" step="1" placeholder="0"></div>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-icon">📦</div><div><div class="kpi-title">總數量</div><div class="kpi-value" id="displayTotalQty">0 份</div><div class="small" id="totalQtyHint">使用名單加總</div></div></div>
+      <div class="kpi"><div class="kpi-icon">🚚</div><div><div class="kpi-title">已送達數</div><div class="kpi-value" id="deliveredQty">0 份</div><div class="small">有填送達日的數量</div></div></div>
+      <div class="kpi"><div class="kpi-icon">💰</div><div><div class="kpi-title">每件單價</div><div class="kpi-value" id="unitPriceDisplay">$0</div><div class="small">右上方可修改</div></div></div>
+      <div class="kpi"><div class="kpi-icon">🧾</div><div><div class="kpi-title">總計費用</div><div class="kpi-value" id="totalCost">$0</div><div class="small">總數量 × 單價</div></div></div>
+    </div>
+
+    <div class="visual-board">
+      <div class="info-card">
+        <div class="info-header"><div class="illust">🗺️</div><h3>配送分布</h3></div>
+        <div class="stats-grid">
+          <div class="mini-stat"><div class="label">名單實際加總</div><div class="value" id="listTotalQty">0 份</div></div>
+          <div class="mini-stat"><div class="label">剩餘未送達</div><div class="value" id="remainingQty">0 份</div></div>
+          <div class="mini-stat"><div class="label">已填姓名</div><div class="value" id="filledPeople">0 位</div></div>
+          <div class="mini-stat"><div class="label">目前列數</div><div class="value" id="rowCount">30 列</div></div>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-header"><div class="illust">📍</div><h3>縣市與日期快看</h3></div>
+        <div class="chip-list" id="quickChips"><span class="empty">尚無資料</span></div>
+      </div>
+    </div>
+
+    <div class="customer-cards">
+      <div class="customer-cards-header"><h3>👥 客戶資料卡片總覽</h3><div class="small">只顯示已填資料的名單。</div></div>
+      <div class="card-grid" id="personCards"><div class="empty">尚無資料，先在上方名單輸入。</div></div>
+    </div>
+  </section>
+
+  <div class="footer">本機自動存檔 + 雲端手動存檔。多人同時修改時，最後一次「存到雲端」會覆蓋前一次。</div>
+</section>
+</main>
+
+<script>
+(function() {
+  var STORAGE_KEY = "jinyuanbao_oil_rice_vercel_ready_v1";
+  var API_ENDPOINT = "/api/data";
+  var MIN_ROWS = 30;
+  var cloudTimer = null;
+
+  function byId(id) { return document.getElementById(id); }
+  function body() { return byId("listBody"); }
+
+  function safe(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g,"&amp;")
+      .replace(/</g,"&lt;")
+      .replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;")
+      .replace(/'/g,"&#039;");
+  }
+
+  function collectRows() {
+    var trs = Array.prototype.slice.call(body().querySelectorAll("tr"));
+    return trs.map(function(tr) {
+      return {
+        name: (tr.querySelector('[data-field="name"]') || {}).value || "",
+        city: (tr.querySelector('[data-field="city"]') || {}).value || "",
+        date: (tr.querySelector('[data-field="date"]') || {}).value || "",
+        qty: (tr.querySelector('[data-field="qty"]') || {}).value || "",
+        note: (tr.querySelector('[data-field="note"]') || {}).value || ""
+      };
+    });
+  }
+
+  function makeEmptyRows(count) {
+    var arr = [];
+    for (var i = 0; i < count; i++) arr.push({ name:"", city:"", date:"", qty:"", note:"" });
+    return arr;
+  }
+
+  function createRow(row, index) {
+    var tr = document.createElement("tr");
+    var canDelete = index >= MIN_ROWS;
+    tr.innerHTML =
+      '<td class="no">' + (index + 1) + '</td>' +
+      '<td><input data-field="name" placeholder="姓名" value="' + safe(row.name) + '"></td>' +
+      '<td><input data-field="city" placeholder="縣市" value="' + safe(row.city) + '"></td>' +
+      '<td><input data-field="date" placeholder="例：6/30" value="' + safe(row.date) + '"></td>' +
+      '<td><input data-field="qty" type="number" min="0" step="1" placeholder="0" value="' + safe(row.qty) + '"></td>' +
+      '<td><textarea data-field="note" placeholder="需求紀錄">' + safe(row.note) + '</textarea></td>' +
+      '<td class="actions">' + (canDelete
+        ? '<button type="button" class="mini-btn del" onclick="deleteThisRow(this)">刪除</button>'
+        : '<button type="button" class="mini-btn lock" disabled>保留</button>') + '</td>';
+    return tr;
+  }
+
+  function resetTable(rows) {
+    var safeRows = Array.isArray(rows) ? rows.slice() : [];
+    while (safeRows.length < MIN_ROWS) safeRows.push({ name:"", city:"", date:"", qty:"", note:"" });
+    body().innerHTML = "";
+    safeRows.forEach(function(row, index) { body().appendChild(createRow(row, index)); });
+    reindexRows();
+  }
+
+  function reindexRows() {
+    Array.prototype.slice.call(body().querySelectorAll("tr")).forEach(function(tr, index) {
+      tr.querySelector(".no").textContent = index + 1;
+      var action = tr.querySelector(".actions");
+      action.innerHTML = index < MIN_ROWS
+        ? '<button type="button" class="mini-btn lock" disabled>保留</button>'
+        : '<button type="button" class="mini-btn del" onclick="deleteThisRow(this)">刪除</button>';
+    });
+  }
+
+  function getSettings() {
+    return {
+      unitPrice: byId("unitPrice").value || "",
+      manualTotalQty: byId("manualTotalQty").value || "",
+      syncPassword: byId("syncPassword").value || "",
+      autoCloudSave: byId("autoCloudSave").checked
+    };
+  }
+
+  function setSettings(settings) {
+    settings = settings || {};
+    byId("unitPrice").value = settings.unitPrice || "";
+    byId("manualTotalQty").value = settings.manualTotalQty || "";
+    byId("syncPassword").value = settings.syncPassword || "";
+    byId("autoCloudSave").checked = !!settings.autoCloudSave;
+  }
+
+  window.addRow = function() {
+    var count = body().querySelectorAll("tr").length;
+    var tr = createRow({ name:"", city:"", date:"", qty:"", note:"" }, count);
+    body().appendChild(tr);
+    reindexRows();
+    saveAll();
+    tr.scrollIntoView({ behavior:"smooth", block:"center" });
+    var first = tr.querySelector("input");
+    if (first) first.focus();
+  };
+
+  window.deleteThisRow = function(button) {
+    var tr = button.closest("tr");
+    var index = Array.prototype.slice.call(body().children).indexOf(tr);
+    if (index < MIN_ROWS) {
+      alert("前 30 筆是預設名單，不能刪除。");
+      return;
+    }
+    var r = collectRows()[index];
+    var hasData = r.name.trim() || r.city.trim() || r.date.trim() || String(r.qty).trim() || r.note.trim();
+    if (hasData && !confirm("這筆已有資料，確定刪除嗎？")) return;
+    tr.remove();
+    reindexRows();
+    saveAll();
+  };
+
+  window.removeLastEmptyRow = function() {
+    var rows = collectRows();
+    if (rows.length <= MIN_ROWS) {
+      alert("目前已經是預設 30 筆。");
+      return;
+    }
+    var last = rows[rows.length - 1];
+    var hasData = last.name.trim() || last.city.trim() || last.date.trim() || String(last.qty).trim() || last.note.trim();
+    if (hasData) {
+      alert("最後一筆不是空白，為避免誤刪，請用該列右側的刪除鍵。");
+      return;
+    }
+    body().lastElementChild.remove();
+    reindexRows();
+    saveAll();
+  };
+
+  function saveLocal() {
+    var settings = getSettings();
+    var data = { rows: collectRows(), settings: settings };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    byId("saveStatus").textContent = "本機已存 " + new Date().toLocaleTimeString("zh-TW", { hour:"2-digit", minute:"2-digit" });
+  }
+
+  function loadLocal() {
+    try {
+      var saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) return;
+      var data = JSON.parse(saved);
+      if (Array.isArray(data.rows)) resetTable(data.rows);
+      if (data.settings) setSettings(data.settings);
+    } catch (e) {
+      console.warn("本機資料讀取失敗，保留內建 30 筆", e);
+    }
+  }
+
+  function saveAll() {
+    saveLocal();
+    renderDashboard();
+    scheduleCloudSave();
+  }
+
+  function num(v) {
+    var n = Number(v);
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  }
+
+  function fmt(v) {
+    return new Intl.NumberFormat("zh-TW", { maximumFractionDigits:0 }).format(v || 0);
+  }
+
+  function renderDashboard() {
+    var rows = collectRows();
+    var settings = getSettings();
+    var listTotalQty = rows.reduce(function(sum, row) { return sum + num(row.qty); }, 0);
+    var manualTotalQty = num(settings.manualTotalQty);
+    var displayTotalQty = manualTotalQty > 0 ? manualTotalQty : listTotalQty;
+    var deliveredQty = rows.reduce(function(sum, row) { return row.date.trim() ? sum + num(row.qty) : sum; }, 0);
+    var unitPrice = num(settings.unitPrice);
+    var totalCost = displayTotalQty * unitPrice;
+    var remainingQty = Math.max(displayTotalQty - deliveredQty, 0);
+    var filledPeople = rows.filter(function(row) { return row.name.trim(); }).length;
+    var cityMap = {};
+    var dateMap = {};
+
+    rows.forEach(function(row) {
+      var city = row.city.trim();
+      var date = row.date.trim();
+      var qty = num(row.qty);
+      if (city) cityMap[city] = (cityMap[city] || 0) + qty;
+      if (date) dateMap[date] = (dateMap[date] || 0) + qty;
+    });
+
+    byId("displayTotalQty").textContent = fmt(displayTotalQty) + " 份";
+    byId("totalQtyHint").textContent = manualTotalQty > 0 ? "使用手動總數量" : "使用名單加總";
+    byId("deliveredQty").textContent = fmt(deliveredQty) + " 份";
+    byId("unitPriceDisplay").textContent = "$" + fmt(unitPrice);
+    byId("totalCost").textContent = "$" + fmt(totalCost);
+    byId("listTotalQty").textContent = fmt(listTotalQty) + " 份";
+    byId("remainingQty").textContent = fmt(remainingQty) + " 份";
+    byId("filledPeople").textContent = fmt(filledPeople) + " 位";
+    byId("rowCount").textContent = fmt(rows.length) + " 列";
+    renderQuickChips(cityMap, dateMap);
+    renderPersonCards(rows);
+  }
+
+  function renderQuickChips(cityMap, dateMap) {
+    var cityItems = Object.entries(cityMap).sort(function(a,b) { return b[1]-a[1]; }).slice(0,8).map(function(item) { return "🗺️ " + item[0] + "：" + fmt(item[1]) + "份"; });
+    var dateItems = Object.entries(dateMap).sort(function(a,b) { return String(a[0]).localeCompare(String(b[0])); }).slice(0,8).map(function(item) { return "📅 " + item[0] + "：" + fmt(item[1]) + "份"; });
+    var items = cityItems.concat(dateItems);
+    byId("quickChips").innerHTML = items.length
+      ? items.map(function(item) { return '<span class="chip">' + safe(item) + '</span>'; }).join("")
+      : '<span class="empty">尚無資料</span>';
+  }
+
+  function renderPersonCards(rows) {
+    var active = rows.map(function(row, index) {
+      return Object.assign({ no:index + 1 }, row);
+    }).filter(function(row) {
+      return row.name.trim() || row.city.trim() || row.date.trim() || String(row.qty).trim() || row.note.trim();
+    });
+    var box = byId("personCards");
+    if (!active.length) {
+      box.innerHTML = '<div class="empty">尚無資料，先在上方名單輸入。</div>';
+      return;
+    }
+    box.innerHTML = active.map(function(row) {
+      return '<article class="person-card">' +
+        '<div class="person-top"><div class="avatar">' + (row.date.trim() ? "🚚" : "🍚") + '</div><div><div class="person-name">' + safe(row.name || "未填姓名") + '</div><div class="small">編號 ' + row.no + '</div></div></div>' +
+        '<div class="person-meta">' +
+        '<span>📍 <b>縣市：</b>' + safe(row.city || "未填") + '</span>' +
+        '<span>📅 <b>送達：</b>' + safe(row.date || "未填") + '</span>' +
+        '<span>📦 <b>數量：</b>' + safe(row.qty || "0") + ' 份</span>' +
+        '<span>📝 <b>需求：</b>' + safe(row.note || "無") + '</span>' +
+        '</div></article>';
+    }).join("");
+  }
+
+  function buildCloudPayload() {
+    var settings = getSettings();
+    return {
+      version: 4,
+      updatedAt: new Date().toISOString(),
+      rows: collectRows(),
+      settings: {
+        unitPrice: settings.unitPrice,
+        manualTotalQty: settings.manualTotalQty
+      }
+    };
+  }
+
+  function setCloudStatus(message) {
+    byId("cloudStatus").textContent = message;
+  }
+
+  function scheduleCloudSave() {
+    var settings = getSettings();
+    if (!settings.autoCloudSave) return;
+    clearTimeout(cloudTimer);
+    cloudTimer = setTimeout(function() { cloudSave(false); }, 1600);
+  }
+
+  window.cloudSave = async function(showAlert) {
+    var settings = getSettings();
+    try {
+      setCloudStatus("雲端存檔中...");
+      var response = await fetch(API_ENDPOINT, {
+        method:"POST",
+        headers:{ "Content-Type":"application/json", "x-sync-password": settings.syncPassword || "" },
+        body: JSON.stringify(buildCloudPayload())
+      });
+      var json = await response.json().catch(function() { return {}; });
+      if (!response.ok || !json.ok) throw new Error(json.error || "雲端存檔失敗");
+      setCloudStatus("雲端已存 " + formatDateTime((json.data && json.data.updatedAt) || new Date().toISOString()));
+      if (showAlert) alert("雲端存檔完成。");
+    } catch (error) {
+      setCloudStatus("雲端失敗：" + error.message);
+      if (showAlert) alert("雲端存檔失敗：\n" + error.message + "\n\n若你是在 GitHub Repo 頁面直接開 HTML，這是正常的。請部署到 Vercel 網址使用。");
+    }
+  };
+
+  window.cloudLoad = async function() {
+    var settings = getSettings();
+    try {
+      if (!confirm("載入雲端資料會覆蓋目前畫面上的本機資料，確定載入嗎？")) return;
+      setCloudStatus("讀取雲端中...");
+      var response = await fetch(API_ENDPOINT, {
+        method:"GET",
+        headers:{ "x-sync-password": settings.syncPassword || "" }
+      });
+      var json = await response.json().catch(function() { return {}; });
+      if (!response.ok || !json.ok) throw new Error(json.error || "雲端讀取失敗");
+      if (!json.data) {
+        setCloudStatus("雲端尚無資料");
+        alert("雲端目前還沒有存檔資料。");
+        return;
+      }
+      resetTable(Array.isArray(json.data.rows) ? json.data.rows : makeEmptyRows(MIN_ROWS));
+      setSettings({
+        unitPrice: json.data.settings && json.data.settings.unitPrice ? json.data.settings.unitPrice : "",
+        manualTotalQty: json.data.settings && json.data.settings.manualTotalQty ? json.data.settings.manualTotalQty : "",
+        syncPassword: settings.syncPassword,
+        autoCloudSave: settings.autoCloudSave
+      });
+      saveLocal();
+      renderDashboard();
+      setCloudStatus("已載入雲端 " + formatDateTime(json.data.updatedAt || ""));
+    } catch (error) {
+      setCloudStatus("讀取失敗：" + error.message);
+      alert("雲端讀取失敗：\n" + error.message + "\n\n請確認你已部署到 Vercel，並設定 Upstash Redis / KV 環境變數。");
+    }
+  };
+
+  function formatDateTime(iso) {
+    if (!iso) return "";
+    try { return new Date(iso).toLocaleString("zh-TW", { hour12:false }); }
+    catch (e) { return iso; }
+  }
+
+  window.clearAll = function() {
+    if (!confirm("確定清空全部資料、總數量與單價嗎？前 30 筆會變回空白列。")) return;
+    resetTable(makeEmptyRows(MIN_ROWS));
+    var old = getSettings();
+    setSettings({ unitPrice:"", manualTotalQty:"", syncPassword:old.syncPassword, autoCloudSave:old.autoCloudSave });
+    saveAll();
+  };
+
+  window.exportCSV = function() {
+    var rows = collectRows();
+    var settings = getSettings();
+    var header = ["編號","姓名","縣市","送達日","數量","需求紀錄"];
+    var dataRows = rows.map(function(row, index) { return [index + 1, row.name, row.city, row.date, row.qty, row.note]; });
+    var listTotalQty = rows.reduce(function(sum,row) { return sum + num(row.qty); }, 0);
+    var manualTotalQty = num(settings.manualTotalQty);
+    var displayTotalQty = manualTotalQty > 0 ? manualTotalQty : listTotalQty;
+    var deliveredQty = rows.reduce(function(sum,row) { return row.date.trim() ? sum + num(row.qty) : sum; }, 0);
+    var unitPrice = num(settings.unitPrice);
+    var totalCost = displayTotalQty * unitPrice;
+    var summary = [
+      [], ["統計"], ["手動總數量", manualTotalQty || ""], ["名單實際加總", listTotalQty + " 份"],
+      ["採用總數量", displayTotalQty + " 份"], ["已送達數", deliveredQty + " 份"], ["每件單價", unitPrice], ["總計費用", totalCost]
+    ];
+    var csv = [header].concat(dataRows, summary).map(function(row) {
+      return row.map(function(cell) { return '"' + String(cell == null ? "" : cell).replace(/"/g,'""') + '"'; }).join(",");
+    }).join("\n");
+    var blob = new Blob(["\uFEFF" + csv], { type:"text/csv;charset=utf-8;" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = "jinyuanbao-oil-rice-list.csv"; a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  function parseCSV(text) {
+    text = text.replace(/^\uFEFF/, "");
+    var output = [], row = [], cell = "", inQuotes = false;
+    for (var i=0; i<text.length; i++) {
+      var ch = text[i], next = text[i+1];
+      if (ch === '"' && inQuotes && next === '"') { cell += '"'; i++; }
+      else if (ch === '"') { inQuotes = !inQuotes; }
+      else if (ch === "," && !inQuotes) { row.push(cell); cell = ""; }
+      else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+        if (ch === "\r" && next === "\n") i++;
+        row.push(cell); output.push(row); row = []; cell = "";
+      } else { cell += ch; }
+    }
+    if (cell.length || row.length) { row.push(cell); output.push(row); }
+    return output;
+  }
+
+  function importCSV(event) {
+    var file = event.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        var table = parseCSV(e.target.result).filter(function(row) {
+          return row.some(function(cell) { return String(cell).trim() !== ""; });
+        });
+        var headerIndex = table.findIndex(function(row) { return row.indexOf("姓名") >= 0 && row.indexOf("縣市") >= 0; });
+        if (headerIndex < 0) throw new Error("找不到欄位標題");
+        var header = table[headerIndex].map(function(item) { return String(item).trim(); });
+        function idx(name) { return header.indexOf(name); }
+        var iName = idx("姓名"), iCity = idx("縣市"), iDate = idx("送達日"), iQty = idx("數量"), iNote = idx("需求紀錄");
+        var imported = [];
+        for (var r = headerIndex + 1; r < table.length; r++) {
+          var line = table[r];
+          if (String(line[0] || "").trim() === "統計") break;
+          if (!line.some(function(cell) { return String(cell).trim() !== ""; })) continue;
+          imported.push({
+            name: iName >= 0 ? (line[iName] || "") : "",
+            city: iCity >= 0 ? (line[iCity] || "") : "",
+            date: iDate >= 0 ? (line[iDate] || "") : "",
+            qty: iQty >= 0 ? (line[iQty] || "") : "",
+            note: iNote >= 0 ? (line[iNote] || "") : ""
+          });
+        }
+        if (!confirm("匯入 CSV 會覆蓋目前畫面資料，確定匯入嗎？")) return;
+        resetTable(imported.length ? imported : makeEmptyRows(MIN_ROWS));
+        saveAll();
+        alert("匯入完成。");
+      } catch (error) {
+        alert("匯入失敗：請確認 CSV 欄位包含 姓名、縣市、送達日、數量、需求紀錄。");
+      } finally {
+        event.target.value = "";
+      }
+    };
+    reader.readAsText(file, "utf-8");
+  }
+
+  function boot() {
+    loadLocal();
+    reindexRows();
+    renderDashboard();
+
+    body().addEventListener("input", saveAll);
+    byId("unitPrice").addEventListener("input", saveAll);
+    byId("manualTotalQty").addEventListener("input", saveAll);
+    byId("syncPassword").addEventListener("input", saveLocal);
+    byId("autoCloudSave").addEventListener("change", saveAll);
+    byId("importFile").addEventListener("change", importCSV);
+    byId("addRowButton").addEventListener("click", window.addRow);
+    saveLocal();
+  }
+
+  try { boot(); }
+  catch (e) {
+    console.error(e);
+    byId("saveStatus").textContent = "初始化失敗，但 30 筆表格仍可見";
+  }
+})();
+</script>
+</body>
+</html>
